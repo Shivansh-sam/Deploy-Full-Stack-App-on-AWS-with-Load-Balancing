@@ -1,0 +1,99 @@
+Implementation Steps
+1. Prepare Your Full Stack App
+
+Frontend: React app built with npm run build
+
+Backend: Node.js + Express API (e.g., running on port 5000)
+
+Optional: MongoDB Atlas or local EC2-hosted MongoDB
+
+2. Launch EC2 Instances
+
+Go to AWS Management Console → EC2 → Launch Instance
+
+Create:
+
+1 instance for frontend (React + Nginx)
+
+2 or more instances for backend (Node.js)
+
+Choose Amazon Linux 2 or Ubuntu 22.04 LTS
+
+Configure:
+
+Inbound rules to allow HTTP (port 80) and SSH (port 22)
+
+3. Set Up the Backend (Node.js/Express)
+
+On each backend EC2 instance:
+
+sudo apt update
+sudo apt install -y nodejs npm git
+git clone <your_repo_url>
+cd backend
+npm install
+npm start
+
+
+To run in background:
+
+nohup npm start &
+
+
+Ensure the backend runs on port 5000 and responds to requests.
+
+4. Set Up the Frontend (React)
+
+On the frontend EC2 instance:
+
+sudo apt update
+sudo apt install -y nginx nodejs npm git
+git clone <your_repo_url>
+cd frontend
+npm install
+npm run build
+
+
+Deploy build files to Nginx:
+
+sudo cp -r build/* /var/www/html/
+sudo systemctl restart nginx
+
+
+✅ Visit http://<frontend-public-ip> to confirm the React app is running.
+
+5. Create an Application Load Balancer (ALB)
+
+Go to AWS → EC2 → Load Balancers → Create Load Balancer → Application Load Balancer
+
+Name: fullstack-alb
+
+Scheme: Internet-facing
+
+Listeners: HTTP (port 80)
+
+Target group:
+
+Create a new target group for the backend
+
+Register all backend EC2 instances (port 5000)
+
+Review and create the ALB.
+
+Once active, note the ALB DNS name — e.g.
+http://fullstack-alb-1234567890.us-east-1.elb.amazonaws.com
+
+6. Update Frontend to Use ALB Endpoint
+
+In your React app’s environment file (.env):
+
+REACT_APP_API_URL=http://fullstack-alb-1234567890.us-east-1.elb.amazonaws.com
+
+
+Rebuild and redeploy your React app:
+
+npm run build
+sudo cp -r build/* /var/www/html/
+
+
+Now, your frontend communicates with the backend via the ALB.
